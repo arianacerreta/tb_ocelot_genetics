@@ -1,6 +1,6 @@
 ## Genomic effects of rare gene flow between inbred populations of ocelots (*Leopardus pardalis*) in the United States
 
-#### T. A. Bostwick, A. L. Cerreta, R. W. DeYoung, M. M. Smith, L. Caua, B. Davis, J. Janecka, A. M. Martin, A. R. Reeves, M. E. Tewes, and L. S. Petracca. 
+#### T. A. Bostwick, A. L. Cerreta, R. W. DeYoung, M. M. Smith, L. C. Spetic da Selva, B. Davis, J. Janecka, A. M. Martin, A. R. Reeves, M. E. Tewes, and L. S. Petracca. 
 
 ##### Please contact the first author for questions about the code or data: Tyler Bostwick (add email)
 ##### Secondary contact: Lisanne Petracca (Lisanne.Petracca@tamuk.edu)
@@ -9,7 +9,6 @@ ________________________________________________________________________________
 
 ## Abstract
 
-(Add Abstract here) 
 
 ### Table of Contents 
 
@@ -93,6 +92,8 @@ ggmap_4.0.2
 patchwork_1.3.2
 
 ggspatial_1.1.11
+
+plinkQC_1.1.0
 
 Additional Programs:
 
