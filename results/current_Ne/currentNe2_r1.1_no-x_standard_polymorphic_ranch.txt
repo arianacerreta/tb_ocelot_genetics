@@ -1,0 +1,100 @@
+# (currentNe v 2.0)
+# Command: currentne2 -r 1.1 -o currentNe2_r1.1_no-x_standard_polymorphic_ranch.txt standard_polymorphic_ranch.vcf
+# Running time:2060.84sec
+#
+# PREPROCESSING INFORMATION:
+# A single population model is assumed with the possibility of considering the existence of full-sibs.
+# The marker locations in a physical map are known and the chromosome sizes and the
+#   total genome size will be calculated using those locations. The physical map will be
+#   converted into a genetic map using a constant recombination rate across the genome: 
+#   distances in Morgans will be calculated using the physical distances (in Mb).
+# Ne will be inferred using the recombination rates between loci and the weighted cuadratic
+#   correlations of alleles across all pairs of loci.
+#
+# INPUT PARAMETERS:
+# Number of chromosomes in the .map file:
+17
+# Genome size in Morgans:
+24.90
+# Total number of individuals in the input file:
+27
+# Effective Number of individuals included in the analysis (excluding missing genotypes):
+23.58
+# Number of SNPs in the input file:
+609292
+# Number of SNPs included in the analysis (only polymorphic and with less than 20% missing data):
+582406
+# Number of SNP pairs included in the analysis:
+169598083215
+# Proportion of missing data:
+0.12675240
+# Number of full siblings that a random individual in the population has:
+Not given
+# Number of full siblings that a random individuals in the sample has:
+Not given
+#
+# OUTPUT PARAMETERS:
+# Observed d^2 of the entire sample (weighted correlation of loci pairs):
+0.06574586
+# Observed d^2 of the sample (only between different chromosomes):
+0.06450820
+# Observed d^2 of the sample (within chromosomes):
+0.08293786
+# Expected heterozygosity of the individuals in the sample under H-W eq.:
+0.33453593
+# Observed heterozygosity of the individuals in the sample:
+0.34273983
+# Observed F value in the sample (excess of homozygotes):
+-0.02310818
+#
+# Ne estimation by integration over the whole genome.
+# Based on 169598083215 pairs of SNPs.
+# Ne point estimate:
+21.52
+# Lower limit of 50% CI:
+20.18
+# Upper bound of 50% CI:
+22.94
+# Lower limit of 90% CI:
+18.41
+# Upper limit of 90% CI:
+25.15
+# Estimated Number of full siblings that a random individuals has in the population:
+0.92
+#
+#
+# Ne estimation based only on LD between chromosomes:
+# Based on 158145816006 pairs of SNPs between chromosomes.
+# Ne point estimate:
+20.50
+# Lower limit of 50% CI:
+18.90
+# Upper limit of 50% CI:
+22.24
+# Lower limit of 90% CI:
+16.82
+# Upper limit of 90% CI:
+24.99
+# Estimated Number of full siblings that a random individuals has in the population (c=0.5):
+0.88
+#
+# Average number of full siblings per individual in the sample:
+1.11
+# Full sibling pairs (individuals are referenced by their ordinals in the ped file):
+1, 22
+7, 15
+9, 10
+9, 13
+9, 14
+9, 18
+10, 14
+11, 13
+14, 17
+14, 18
+20, 22
+22, 23
+22, 26
+24, 25
+25, 26
+#
+# (end of output)

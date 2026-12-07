@@ -1,0 +1,48 @@
+ A progress report is stored at standard_polymorphic.vcf_currentNe2_progress.tmp
+ Check it using 'cat standard_polymorphic.vcf_currentNe2_progress.tmp'
+ Reading file standard_polymorphic.vcf
+ Reading standard_polymorphic.vcf took 0.54 sec
+ Processing file
+ End of process. Output file currentNe2_r1.1_x_standard_polymorphic.txt generated
+ A progress report is stored at standard_polymorphic.vcf_currentNe2_progress.tmp
+ Check it using 'cat standard_polymorphic.vcf_currentNe2_progress.tmp'
+ Reading file standard_polymorphic.vcf
+ Reading standard_polymorphic.vcf took 0.52 sec
+ Processing file
+ End of process. Output file currentNe2_r1.1_no-x_standard_polymorphic.txt generated
+ A progress report is stored at standard_polymorphic_ranch.vcf_currentNe2_progress.tmp
+ Check it using 'cat standard_polymorphic_ranch.vcf_currentNe2_progress.tmp'
+ Reading file standard_polymorphic_ranch.vcf
+ Reading standard_polymorphic_ranch.vcf took 0.35 sec
+ Processing file
+ End of process. Output file currentNe2_r1.1_no-x_standard_polymorphic_ranch.txt generated
+ A progress report is stored at standard_polymorphic_refuge.vcf_currentNe2_progress.tmp
+ Check it using 'cat standard_polymorphic_refuge.vcf_currentNe2_progress.tmp'
+ Reading file standard_polymorphic_refuge.vcf
+ Reading standard_polymorphic_refuge.vcf took 0.26 sec
+ Processing file
+ End of process. Output file currentNe2_r1.1_no-x_standard_polymorphic_refuge.txt generated
+ Progress information stored at gone2_update_r1_1_x_E_M0_standard_polymorphic_GONE_progress.tmp
+ Check it by issuing 'cat gone2_update_r1_1_x_E_M0_standard_polymorphic_GONE_progress.tmp'
+ Loading data files
+ Reading the input file/s took 1.19 sec
+ Measuring d²
+ Resampled -x: 10 converged round(s), 99 usable bin(s).
+ Fitting Ne(t)
+ Combo kept: L2 (bin-weighted d² residual 0.000001)
+ Progress information stored at gone2_update_r1_1_x_E_M01_standard_polymorphic_GONE_progress.tmp
+ Check it by issuing 'cat gone2_update_r1_1_x_E_M01_standard_polymorphic_GONE_progress.tmp'
+ Loading data files
+ Reading the input file/s took 0.56 sec
+ Measuring d²
+ Resampled -x: 10 converged round(s), 99 usable bin(s).
+ Fitting Ne(t)
+ Combo kept: L2 (bin-weighted d² residual 0.000001)
+ Progress information stored at gone2_update_r1_1_x_E_M05_standard_polymorphic_GONE_progress.tmp
+ Check it by issuing 'cat gone2_update_r1_1_x_E_M05_standard_polymorphic_GONE_progress.tmp'
+ Loading data files
+ Reading the input file/s took 0.57 sec
+ Measuring d²
+ Resampled -x: 10 converged round(s), 99 usable bin(s).
+ Fitting Ne(t)
+ Combo kept: L2 (bin-weighted d² residual 0.000001)
