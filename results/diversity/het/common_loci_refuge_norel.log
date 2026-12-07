@@ -1,0 +1,30 @@
+PLINK v1.9.0-b.7.11 64-bit (19 Aug 2025)
+Options in effect:
+  --bfile ./data/processed/common_loci/common_loci
+  --chr-set 17
+  --het
+  --keep ./results/diversity/het/refuge_norel.txt
+  --keep-allele-order
+  --out ./results/diversity/het/common_loci_refuge_norel
+
+Hostname: HAGL159-31BNTT3
+Working directory: C:\Users\kualc095\OneDrive - Texas A&M University - Kingsville\Ocelots\LEPA_Manuscript1_Bostwick\tb_ocelot_genetics
+Start time: Thu Dec 03 10:21:39 2026
+
+Random number seed: 1796314899
+32376 MB RAM detected; reserving 16188 MB for main workspace.
+542160 variants loaded from .bim file.
+44 samples (0 males, 0 females, 44 ambiguous) loaded from .fam.
+Ambiguous sex IDs written to
+./results/diversity/het/common_loci_refuge_norel.nosex .
+--keep: 12 samples remaining.
+Using 1 thread (no multithreaded calculations invoked).
+Before main variant filters, 12 founders and 0 nonfounders present.
+Calculating allele frequencies... done.
+Total genotyping rate in remaining samples is 0.941291.
+542160 variants and 12 samples pass filters and QC.
+Note: No phenotypes present.
+--het: 539801 variants scanned, report written to
+./results/diversity/het/common_loci_refuge_norel.het .
+
+End time: Thu Dec 03 10:21:39 2026

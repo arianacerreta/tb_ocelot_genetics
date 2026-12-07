@@ -11,5 +11,5 @@ Warning: Expected at least 2 parts in INFO entry: ID=PR,Number=0,Type=Flag,Descr
 After filtering, kept 21 out of 21 Individuals
 Outputting Windowed Nucleotide Diversity Statistics...
 Calculating Windowed Nucleotide Diversity without a mask can give misleading results. It is recommended you use a mask to define well characterized sites in the genome.
-After filtering, kept 444711 out of a possible 444711 Sites
-Run Time = 6.00 seconds
+After filtering, kept 568825 out of a possible 568825 Sites
+Run Time = 8.00 seconds
