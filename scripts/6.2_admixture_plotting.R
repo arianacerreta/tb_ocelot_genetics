@@ -55,13 +55,17 @@ write.table(populations_file, file= "./results/admixture/forCLUMPAK/populations_
             col.names = FALSE, row.names = FALSE, quote = FALSE)
 
 # use forCLUMPAK.zip and populations_file.txt at https://clumpak.evolseq.net/ to evaluate multiple modes for each K
+#select ADMIXTURE format
+#default all other settings
+#save outputs in ./admixture/CLUMPAK as CLUMPAKoutput_job_##########_pipeline_summary.pdf and rename zipped output: CLUMPAK_output.zip
+#unzip folder
 
 #clean your environment
 rm(list=setdiff(ls(),c("wild_pca", "kinship_plot"))) #all but pca, kinship plot
 
-###wild admixture plot
-#look at cross-validation errors for multiple runs
-#pull .txt files
+###admixture plot
+#make sure you run L23-29 in cmd from 6.1_admixture_analysis.sh to create the text files
+#make CV_per_K_run .txt with K CV run
 runs<-10 #put how many runs you did
 setwd("./results/admixture")
 cv_for_ks<-matrix(ncol = 3)
@@ -102,7 +106,7 @@ CV_plot
 ggsave("../../figures/CV_ADMIXTURE_PLOT.png", dpi = 1200) #.pdf for pdf
 
 #reading in and preparing data
-w_k2_table <- read.table("./run1/wild_LDpruned_05_k2_run1.Q") ## finished through here
+w_k2_table <- read.table("./run1/LD_pruned_k2_run1.Q") ## finished through here
 
 #add in population information
 wild_origins<-read.delim("../../data/inputs/wild_subset.txt", header = FALSE, sep = "\t") #read in wild_subset.txt
@@ -173,3 +177,4 @@ ggsave("../../figures/figure2.pdf", dpi = 1200)
 ggsave("../../figures/figure2.png", dpi = 1200)
 
 setwd("../..")
+

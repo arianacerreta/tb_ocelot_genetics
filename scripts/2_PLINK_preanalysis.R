@@ -13,19 +13,16 @@ PLINKpath<-"path/Plink_files/WindowsPLINK"
 ##update with your path
 ZenodoVCFpath<-"path/allInd_SNPs_autosomes_bi_gq9.vcf.gz" #2,950,351 SNPs
 
-##make a new directory
-
 ##output path
 OUT<- paste0(getwd(), "/data/processed/")
 OUT_name<-shQuote(paste0(OUT, "SNP_AllChrom_AllInd_dp7_gq9_bi"), type = "cmd") #change type as appropriate for your OS shell
 
-#PLINK pre-analysis setup
-##creating plink files from the base file created from BCFtools
-system(paste0(PLINKpath,"/plink2 --vcf ", ZenodoVCFpath," --keep-allele-order --allow-extra-chr --vcf-min-dp 7 --vcf-max-dp 22 --max-alleles 2 --chr-set 17 --make-bed --out ", OUT_name))
+#Setup PLINK format files
+##creating plink files from the base file created from BCFtools with applied depth of 7-24
+system(paste0(PLINKpath,"/plink2 --vcf ", ZenodoVCFpath," --keep-allele-order --allow-extra-chr --vcf-min-dp 7 --vcf-max-dp 24 --max-alleles 2 --chr-set 17 --make-bed --out ", OUT_name))
 ### 89individuals, 2950351 variants remaining after main filters
 
-##creating base plink files pre-standard filtering
-##now we are working out of ./data/processed/
+#set working directory for shorter pathing
 setwd("./data/processed")
 
 ###renaming chromosomes to a standard number based, which is what plink is expecting
@@ -57,76 +54,118 @@ system(paste0(PLINKpath,"/plink2 --bfile SNP_AllChrom_AllInd_dp7_gq9_bi_chrfix -
 
 ###subset data -- remove mountain lion and duplicates, for manuscript 1 keeping only wild populations
 system(paste0(PLINKpath,"/plink --bfile SNP_AllChrom_AllInd_dp7_gq9_bi_chrfix_uniqueID --keep ../inputs/wild_subset.txt --chr-set 17 --make-bed --out SNP_wild_dp7_gq9_bi"))
+#Not filtered for missingness yet
+#Total genotyping rate in remaining samples is 0.89637; 2,950,351 variants and 44 samples pass filters and QC.
 
-#Not filtered for missingness yet; Total genotyping rate in remaining samples is 0.883688; 2,950,351 variants and 44 samples pass filters and QC.
-
-#at this point, coverage depth of 7-22, genotype quality of 9, and biallelic filters applied to create base file
-
-####SNP filtering to create standard data set for all wild LEPA####
-#apply filters -- maf, miss, hwe> base, other adjustments can follow
-###Wild
-system(paste0(PLINKpath, "/plink --bfile SNP_wild_dp7_gq9_bi --chr-set 17 --keep-allele-order --maf 0.05 --geno 0.1 --hwe 1e-6 --make-bed --out wild_standard_final"))
-#1,691,187 variants removed due to missing genotype data (--geno)
-#566 variants removed due to Hardy-Weinberg exact test.
-#813,887 variants removed due to minor allele threshold(s)
-#444711 variants and 44 samples pass filters and QC.
-
-####Export full wild standard vcf
-system(paste0(PLINKpath, "/plink2 --bfile wild_standard_final --chr-set 17 --export vcf-4.2 bgz --out wild_standard_final"))
-
-##split into ranch and refuge for population level nucleotide diversity
-system(paste0(PLINKpath,"/plink --bfile wild_standard_final --keep ../inputs/ranch_subset_vcftools.txt --chr-set 17 --make-bed --out ranch_standard_postsubset"))#ranch
-system(paste0(PLINKpath, "/plink --bfile wild_standard_final --remove ../inputs/ranch_subset_vcftools.txt --chr-set 17 --make-bed --out refuge_standard_postsubset")) #refuge
-
-#export subset files
-system(paste0(PLINKpath,"/plink2 --bfile ranch_standard_postsubset --chr-set 17 --export vcf-4.2 bgz --out ranch_standard_postsubset"))
-system(paste0(PLINKpath,"/plink2 --bfile refuge_standard_postsubset --chr-set 17 --export vcf-4.2 bgz --out refuge_standard_postsubset"))
-
-####additional filtering for select analyses####
-#Create directory for files with extra filtering
-dir.create("./addtl_filter")
-
-#move into that new directory
-setwd("./addtl_filter/")
-
-#LD pruning
-system(paste0(PLINKpath,"/plink --bfile ../wild_standard_final --chr-set 17 --keep-allele-order --indep-pairwise 50 5 0.5 --out wild_LDpruned_0.5_out")) #makes an out and in files of SNPs to keep and SNPs to remove
-system(paste0(PLINKpath,"/plink --bfile ../wild_standard_final --extract wild_LDpruned_0.5_out.prune.in --chr-set 17 --make-bed --out wild_LDpruned_05")) #extract SNPs and create new files
-
-#Total genotyping rate is 0.929204; 36,246 variants and 44 samples pass filters and QC
-
-#write vcf
-system(paste0(PLINKpath,"/plink2 --bfile wild_LDpruned_05 --chr-set 17 --export vcf-4.2 bgz --out wild_LDpruned_05"))
-
-#ROH and kinship filters; no MAF, miss 90, biallelic, coverage depth 7, genotype quality 9
-#also used in kinship analyses; as is recommended not to filter for MAF or LD prune
-system(paste0(PLINKpath,"/plink --bfile ../SNP_wild_dp7_gq9_bi --chr-set 17 --keep-allele-order --geno 0.1 --hwe 1e-6 --make-bed --out wild_kin_roh_filter"))
-#Total genotyping rate is 0.883688.
-#1691187 variants removed due to missing genotype data (--geno).
-#--hwe: 566 variants removed due to Hardy-Weinberg exact test.
-#1258598 variants and 44 samples pass filters and QC.
+#Standard dataset ####
+  #already has --vcf-min-dp 7 --vcf-max-dp 24 in SNP_wild_dp7_gq9_bi
+#make it its own directory
+dir.create("./standard")
+  #add --geno 0.1 for maximum per-variant missingness of 10%
+  #add --hwe 1e-6 to remove loci indicative of genotyping error; p = 1.0 x 10-6
+#used for autosomal heterozygosity, FIS, and kinship
+system(paste0(PLINKpath,"/plink --bfile ./SNP_wild_dp7_gq9_bi --chr-set 17 --keep-allele-order --geno 0.1 --hwe 1e-6 --make-bed --out ./standard/standard"))
+#Total genotyping rate is 0.89637.
+#1378618 variants removed due to missing genotype data (--geno).
+#--hwe: 745 variants removed due to Hardy-Weinberg exact test.
+#1570988 variants and 44 samples pass filters and QC.
 
 ####Export full vcf
-system(paste0(PLINKpath, "/plink2 --bfile wild_kin_roh_filter --chr-set 17 --export vcf-4.2 bgz --out wild_kin_roh_filter"))
+system(paste0(PLINKpath, "/plink2 --bfile ./standard/standard --chr-set 17 --export vcf-4.2 bgz --out ./standard/standard"))
+#make .raw file to work with heterozygosity moving window code
+system(paste0(PLINKpath,"/plink --bfile ./standard/standard --chr-set 17 --recode A --out ./standard/standard_allele"))
 
-#for bcftools roh selection: ld pruning is required as it assumes every base is independent
-system(paste0(PLINKpath,"/plink --bfile wild_kin_roh_filter --chr-set 17 --keep-allele-order --indep-pairwise 50 5 0.5 --out roh_LDpruned_0.5_out")) #makes an out and in files of SNPs to keep and SNPs to remove
-#Pruning complete.  1171476 of 1258598 variants removed.
-system(paste0(PLINKpath,"/plink --bfile wild_kin_roh_filter --extract roh_LDpruned_0.5_out.prune.in --chr-set 17 --make-bed --out roh_LDpruned_05")) #extract SNPs and create new files
-#Total genotyping rate is 0.929107; 87122 variants and 44 samples pass filters and QC
+#Polymorphic standard dataset ####
+dir.create("./standard_polymorphic")
+#use standard as input
+  #has --vcf-min-dp 7 --vcf-max-dp 24 --geno 0.1 --hwe 1e-6
+  #add --mac 1 to filter out monomorphic loci 
+system(paste0(PLINKpath,"/plink --bfile ./standard/standard --chr-set 17 --keep-allele-order --mac 1 --make-bed --out ./standard_polymorphic/standard_polymorphic"))
+#Total genotyping rate is 0.933833.
+#961696 variants removed due to minor allele threshold(s)
+#609292 variants and 44 samples pass filters and QC.
 
-#make .raw file to work with Matt's heterzygosity moving window code
-system(paste0(PLINKpath,"/plink --bfile roh_LDpruned_05 --chr-set 17 --recode A --out roh_LDpruned_05_data_allele"))
-#no LD filtering, but ROH and kinship filters; no MAF, miss 90, biallelic, coverage depth 7, genotype quality 9; same as KING-robust
-#wild_kin_roh_filter
-system(paste0(PLINKpath,"/plink --bfile wild_kin_roh_filter --chr-set 17 --recode A --out roh_LDpruned_05_data_allele"))
+####Export full vcf
+system(paste0(PLINKpath, "/plink2 --bfile ./standard_polymorphic/standard_polymorphic --chr-set 17 --export vcf-4.2 bgz --out ./standard_polymorphic/standard_polymorphic"))
+#unzip file in console and keep original file for Ne analyses (gunzip -dk standard_polymorphic.vcf.gz)
 
+##split into ranch and refuge for separate estimates
+#this sorts them based on how they were grouped in the PCA: i.e. LO03M, OM331, E32M, E29M were all grouped as Ranch
+##even thought they were captured in Refuge; admixed individuals stayed Ranch (E35M) or Refuge (LO01F) based on capture location
+system(paste0(PLINKpath,"/plink --bfile ./standard_polymorphic/standard_polymorphic --keep ../inputs/ranch_subset_vcftools_source_pop.txt --chr-set 17 --make-bed --out ./standard_polymorphic/standard_polymorphic_ranch"))#ranch
+system(paste0(PLINKpath, "/plink --bfile ./standard_polymorphic/standard_polymorphic --remove ../inputs/ranch_subset_vcftools_source_pop.txt --chr-set 17 --make-bed --out ./standard_polymorphic/standard_polymorphic_refuge")) #refuge
+
+#export subset files
+system(paste0(PLINKpath,"/plink2 --bfile ./standard_polymorphic/standard_polymorphic_ranch --chr-set 17 --export vcf-4.2 bgz --out ./standard_polymorphic/standard_polymorphic_ranch"))
+system(paste0(PLINKpath,"/plink2 --bfile ./standard_polymorphic/standard_polymorphic_refuge --chr-set 17 --export vcf-4.2 bgz --out ./standard_polymorphic/standard_polymorphic_refuge"))
+#unzip files in console
+
+#MAF-filtered dataset ####
+dir.create("./MAF_filtered")
+#use standard as input
+  #has --vcf-min-dp 7 --vcf-max-dp 24 --geno 0.1 --hwe 1e-6
+  #add --maf 0.05
+system(paste0(PLINKpath, "/plink --bfile ./standard/standard --chr-set 17 --keep-allele-order --maf 0.05 --make-bed --out ./MAF_filtered/MAF05_filtered"))
+#Total genotyping rate is 0.933833.
+#1002163 variants removed due to minor allele threshold(s)
+#568825 variants and 44 samples pass filters and QC.
+
+####Export full wild standard vcf
+system(paste0(PLINKpath, "/plink2 --bfile ./MAF_filtered/MAF05_filtered --chr-set 17 --export vcf-4.2 bgz --out ./MAF_filtered/MAF05_filtered"))
+
+##split into ranch and refuge for population level nucleotide diversity
+system(paste0(PLINKpath,"/plink --bfile ./MAF_filtered/MAF05_filtered --keep ../inputs/ranch_subset_vcftools.txt --chr-set 17 --make-bed --out ./MAF_filtered/MAF05_filtered_ranch"))#ranch
+system(paste0(PLINKpath, "/plink --bfile ./MAF_filtered/MAF05_filtered --remove ../inputs/ranch_subset_vcftools.txt --chr-set 17 --make-bed --out ./MAF_filtered/MAF05_filtered_refuge")) #refuge
+
+#export subset files
+system(paste0(PLINKpath,"/plink2 --bfile ./MAF_filtered/MAF05_filtered_ranch --chr-set 17 --export vcf-4.2 bgz --out ./MAF_filtered/MAF05_filtered_ranch"))
+system(paste0(PLINKpath,"/plink2 --bfile ./MAF_filtered/MAF05_filtered_refuge --chr-set 17 --export vcf-4.2 bgz --out ./MAF_filtered/MAF05_filtered_refuge"))
+
+#common loci ####
+#generate frq.strat and missingness for later
+#use standard as input
+  #has --vcf-min-dp 7 --vcf-max-dp 24 --geno 0.1 --hwe 1e-6
+  #do --freq --within
+system(paste0(PLINKpath, "/plink --bfile ./standard/standard --chr-set 17 --keep-allele-order --missing --freq --within ../inputs/wild_subset.txt --out ./standard/standard"))
+
+library(dplyr)
+###whitelist of variable SNPs in both pops from frq.strat ####
+frq.strat<-read.table("./standard/standard.frq.strat", header = TRUE)
+#remove any locus with MAF = 0
+whitelist<-frq.strat %>%
+  filter(!MAF == 0) %>% #remove any SNPs that are MAF == 0
+  group_by(SNP) %>% #group by SNP
+  filter(n() == 2, #there should be exactly 2 
+         n_distinct(CLST) == 2) %>% #only from two clusters (ranch and refuge) so only keep those
+  ungroup()
+
+rm(frq.strat)#free up space
+
+whitelist<-whitelist%>%
+  distinct(SNP) #542160
+
+write.table(whitelist, "./standard/whitelist.txt", quote = FALSE, row.names = FALSE, col.names = FALSE)
+
+dir.create("./common_loci")
+#filter standard to whitelist (542160 SNPs)
+system(paste0(PLINKpath, "/plink --bfile ./standard/standard --chr-set 17 --keep-allele-order --extract ./standard/whitelist.txt --make-bed --out ./common_loci/common_loci"))
+#Total genotyping rate is 0.934447.
+#542160 variants and 44 samples pass filters and QC.
+
+
+#LD-pruning
+dir.create("./LD_pruned")
+
+#LD pruning
+system(paste0(PLINKpath,"/plink --bfile ./standard/standard --chr-set 17 --keep-allele-order --indep-pairwise 50 5 0.5 --out ./LD_pruned/LD_pruned")) #makes an out and in files of SNPs to keep and SNPs to remove
+system(paste0(PLINKpath,"/plink --bfile ./standard/standard --extract ./LD_pruned/LD_pruned.prune.in --chr-set 17 --make-bed --out ./LD_pruned/LD_pruned")) #extract SNPs and create new files
+
+#Total genotyping rate is 0.93263; 104,509 variants and 44 samples pass filters and QC
 #write vcf
-system(paste0(PLINKpath,"/plink2 --bfile roh_LDpruned_05 --chr-set 17 --export vcf-4.2 bgz --out roh_LDpruned_05"))
+system(paste0(PLINKpath,"/plink2 --bfile ./LD_pruned/LD_pruned --chr-set 17 --export vcf-4.2 bgz --out ./LD_pruned/LD_pruned"))
 
-
-#output as vcf for use in bcftools
-system(paste0(PLINKpath,"/plink2 --bfile wild_kin_roh_filter --chr-set 17 --export vcf-4.2 bgz --out wild_kin_roh_filter"))
+#make .raw file to work with heterozygosity moving window code
+system(paste0(PLINKpath,"/plink --bfile ./LD_pruned/LD_pruned --chr-set 17 --recode A --out ./LD_pruned/LD_pruned_allele"))
 
 #go back to project directory
-setwd("../../..")
+setwd("../..")

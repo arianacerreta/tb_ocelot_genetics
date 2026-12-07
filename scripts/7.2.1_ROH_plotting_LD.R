@@ -6,7 +6,6 @@ setwd("./results/roh")
 rm(list = ls())
 
 #libraries
-
 library(dplyr)
 library(ggplot2)
 library(scales)
@@ -33,7 +32,7 @@ library(IRanges)
 library(GenomicAlignments)
 ###brief view of the output and froh by individual:
 #read in output table, only the RG (roh segment) lines
-roh_LD <- read.table("roh_LD05.txt", comment.char = "#", header = FALSE)
+roh_LD <- read.table("roh_LD_pruned.txt", comment.char = "#", header = FALSE)
 # Name the columns
 colnames(roh_LD) <- c("type", "sample", "chromosome", "start", "end", "length_bp", "n_markers", "quality") #quality is average fwd-bwd phred score
 # Drop the type column since everything is RG now
@@ -47,17 +46,36 @@ roh_LD_filt <- roh_LD_hq[roh_LD_hq$length_bp >= 500000, ]
 #Sum ROH length per individual
 ind_roh_LD <- aggregate(length_bp ~ sample, data = roh_LD_filt, FUN = sum)
 # Calculate FROH
-ind_roh_LD$FROH <- (ind_roh_LD$length_bp / 2468705656) * 100 #updated number of bases to reflect ocelot scaffold primary assembly length (bp) Foley et al. 2026
+#lengths of chr 1:17
+lengths_chr_aut<- c(241490831,  # chr1 Chr lengths from NCBI ocelot reference (https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_058742865.1/)
+                    170782778,  # chr2
+                    140550405,  # chr3
+                    207231548,  # chr4
+                    154917953,  # chr5
+                    149666277,  # chr6
+                    142417080,  # chr7
+                    222385042,  # chr8
+                    159437941,  # chr9
+                    154776197,  # chr10
+                    116981451,   # chr11
+                    90819563,   # chr12
+                    96629807,   # chr13
+                    95534813,   # chr14
+                    64119235,   # chr15
+                    62492039,   # chr16
+                    44368689)  # chr17
+  
+ind_roh_LD$FROH <- (ind_roh_LD$length_bp / sum(lengths_chr_aut)) * 100
 
 #average ROH length across all indiv
 mean(roh_LD_filt$length_bp)/1000000 #for Mb
-#11.30236
+#10.4659
 #longest ROH
 max(roh_LD_filt$length_bp)/1000000 #for Mb
-#139.6876
+#139.6775
 #writing tables
-write.csv(ind_roh_LD, "froh_by_individual_hmm.csv")
-write.csv(roh_LD_filt, "roh_segments_filt_qual_length_hmm.csv", row.names = FALSE)
+write.csv(ind_roh_LD, "froh_by_individual_hmm_LD_pruned.csv")
+write.csv(roh_LD_filt, "roh_segments_filt_qual_length_hmm_LD_pruned.csv", row.names = FALSE)
 
 #adding population labels to data
 pop_id<-read.delim("../../data/inputs/wild_subset.txt", header = FALSE, sep = "\t") #read in wild_subset.txt
@@ -74,16 +92,17 @@ wild_roh_pop<-wild_roh_pop%>%
   ))%>%
   mutate(sample = gsub("-.*", "", sample))
 
-
-
 #add in heterozygosity for each individual
-#obs_het with same filtering as for Roh calculations 
-pop_het_fis<-read.csv("../diversity/pop_het_fis_rohfilt.csv", header = TRUE)
+#obs_het from LD_pruned; populations run separately
+pop_het_fis<-read.csv("../diversity/het/LD_pruned_het_runsep.csv", header = TRUE)
+
+pop_het_fis<-pop_het_fis %>%
+  mutate(INDV = gsub("-.*", "", IID))
 
 wild_roh_pop<-wild_roh_pop%>%
   left_join(pop_het_fis, by = c("sample" = "INDV"))
 
-FROHvHet<-ggplot(data = wild_roh_pop, aes(x = O_het, y = FROH, color = pop.x))+
+FROHvHet<-ggplot(data = wild_roh_pop, aes(x = O_het, y = FROH, color = pop))+
   geom_point()+
   theme_minimal() +
   labs(x = "Observed heterozygosity", y = expression(F[ROH] ("%")), color = "Population")+
@@ -100,30 +119,30 @@ FROHvHet<-ggplot(data = wild_roh_pop, aes(x = O_het, y = FROH, color = pop.x))+
 
 ####ROH assessment
 #average % genome in roh by population
-population_mean_roh <- wild_roh_pop %>%
-  group_by(pop.x) %>%
+population_mean_froh <- wild_roh_pop %>%
+  group_by(pop) %>%
   summarise(Average = mean(FROH, na.rm = TRUE),
             Count = n(),
             StdDev = sd(FROH, na.rm = TRUE),
             StdError = (sd(FROH, na.rm = TRUE)/sqrt(n())))
 
-write.csv(population_mean_roh, "population_mean_froh_table.csv")
+write.csv(population_mean_froh, "population_mean_froh_table_LD_pruned.csv")
 
 #violin plot of wild FROH
 ggplot() +
   # violin plot
-  geom_violin(data = wild_roh_pop, aes(x = pop.x, y = FROH, fill = pop.x), 
+  geom_violin(data = wild_roh_pop, aes(x = pop, y = FROH, fill = pop), 
               alpha = 0.7) +
   # Add population means with error bars
-  geom_point(data = population_mean_roh, aes(x = pop.x, y = Average), 
+  geom_point(data = population_mean_roh, aes(x = pop, y = Average), 
              color = "black", size = 4, shape = 18) +
   geom_errorbar(data = population_mean_roh, 
-                aes(x = pop.x, y = Average, 
+                aes(x = pop, y = Average, 
                     ymin = Average - 1*StdDev, ymax = Average + 1*StdDev), #updated to 1SD per comments-ALC9/9/2026
                 color = "black", width = 0.2, size = 1) +
   scale_fill_manual(values = c("Ranch" = "#D55E00", "Refuge" = "#0072B2")) +
   # Add individual points
-  geom_jitter(data = wild_roh_pop, aes(x = pop.x, y = FROH), #consider seeing if height = 0 changes anything
+  geom_jitter(data = wild_roh_pop, aes(x = pop, y = FROH), #consider seeing if height = 0 changes anything
               width = 0.15, height = 0, alpha = 0.4, size = 3) +
   
   # Labels and theme
@@ -135,16 +154,16 @@ ggplot() +
         plot.title = element_text(size = 16, hjust = 0.5),
         legend.position = "none")
 
-ggsave("../../figures/wild_roh_violin_plot.png", dpi = 1200) #change to .pdf for pdf; .png for png
+ggsave("../../figures/wild_roh_violin_plot_LD_pruned.png", dpi = 1200) #change to .pdf for pdf; .png for png
 
-ranch_roh<-wild_roh_pop %>% filter(pop.x == "Ranch")
+ranch_roh<-wild_roh_pop %>% filter(pop == "Ranch")
 summary(ranch_roh$FROH)
 #Min.   1st Qu.  Median    Mean 3rd Qu.    Max. 
-#8.019  13.960  19.007  19.293  23.358  39.617
-refuge_roh<-wild_roh_pop %>% filter(pop.x == "Refuge")
+#8.792  15.394  21.332  21.143  25.213  42.791
+refuge_roh<-wild_roh_pop %>% filter(pop == "Refuge")
 summary(refuge_roh$FROH)
 #Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#10.03   21.45   23.68   26.33   32.16   49.35 
+# 11.76   23.95   26.36   28.89   34.76   53.24 
 
 ####proportion of ROH lengths
 #read in .hom files
@@ -157,9 +176,9 @@ roh_seg_df$length_KB <- roh_seg_df$length_bp/1000 #converting bp to kilobase pai
 #look at resulting distribution
 hist(roh_seg_df$length_MB, main="Distribution of ROH lengths", xlab="Length (MB)")
 max(roh_seg_df$length_MB, na.rm = TRUE) #139.6876
-min(roh_seg_df$length_MB, na.rm = TRUE) #0.526017
-mean(roh_seg_df$length_MB, na.rm = TRUE) #11.19929; rounding error
-mean(roh_seg_df$length_bp, na.rm = TRUE)/1000000 #11.30236
+min(roh_seg_df$length_MB, na.rm = TRUE) #0.530704
+mean(roh_seg_df$length_MB, na.rm = TRUE) #10.4659; rounding error
+mean(roh_seg_df$length_bp, na.rm = TRUE)/1000000 #10.4659
 #define length categories
 roh_seg_df$Category <- cut(roh_seg_df$length_MB,
                            breaks = c(0, 1, 2, 4, 6, 8, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, Inf),
@@ -168,7 +187,7 @@ roh_seg_df$Category <- cut(roh_seg_df$length_MB,
                                       "70Mb-80Mb", "80Mb-90Mb", "90Mb-100Mb", ">100Mb"),
                            include.lowest = TRUE)
 #write new table
-write.csv(roh_seg_df, "hmm_roh_seg_categorized.csv")
+write.csv(roh_seg_df, "hmm_roh_seg_categorized_LD_pruned.csv")
 
 #get total proportion -- cumulative
 total_length_all <- sum(roh_seg_df$length_MB)
@@ -181,7 +200,7 @@ total_summary <- roh_seg_df %>%
     Proportion_count = n()/nrow(roh_seg_df)
   )
 #save results
-write.csv(total_summary, "overall_roh_length_proportions.csv")
+write.csv(total_summary, "overall_roh_length_proportions_LD_pruned.csv")
 
 #summary by individual
 ind_roh_summary <- roh_seg_df %>% 
@@ -190,9 +209,9 @@ ind_roh_summary <- roh_seg_df %>%
     Count = n(),
     total_length = sum(length_bp),
   )
-ind_roh_summary$FROH <- (ind_roh_summary$total_length / 2468705656) * 100 #updated number of bases to reflect ocelot scaffold primary assembly length (bp) Foley et al. 2026
-sum(ind_roh_summary$Count) #2177
-mean(roh_seg_df$length_KB) #11302.36
+ind_roh_summary$FROH <- (ind_roh_summary$total_length / sum(lengths_chr_aut)) * 100 #autosomes only
+sum(ind_roh_summary$Count) #2417
+mean(roh_seg_df$length_KB) #10465.9 KB
 
 ind_bin_summary <- roh_seg_df %>% 
   summarize(.by = c(sample, Category),
@@ -370,7 +389,7 @@ normalized_roh <- population_category_counts %>%
     Avg_ROH_Length_MB_Per_Individual = round((Total_Length_MB / n_individuals), digits = 2)
   ) %>%
   ungroup()
-write.csv(normalized_roh, "pop_normalized_roh.csv")
+write.csv(normalized_roh, "pop_normalized_roh_LD_pruned.csv")
 
 
 #plotting
@@ -396,6 +415,80 @@ avg_roh_count<-ggplot(data = normalized_roh, aes(x = Category2, y = Avg_ROH_Coun
     legend.justification = c("right", "top"),
     plot.margin = margin(b= 0.5, t = 0.5,l = 0.7, unit = "cm")
   )
+
+#even bins per Matt request: Category3
+roh_seg_cat$Category3 <- cut(roh_seg_cat$length_MB,
+                             breaks = c(0, 1,  5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, Inf),
+                             labels = c("<1", "1-5", "5-10", "10-15", "15-20", "20-25", "25-30",
+                                        "30-35", "35-40", "40-45", "45-50", "50-55","55-60","60-65","65-70",
+                                        "70-75","75-80", ">80"),
+                             include.lowest = TRUE)
+#by 2
+roh_seg_cat$Category4<-cut(roh_seg_cat$length_MB,
+                           breaks = c(0, 2,4,6,8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 
+                                      46, 48, 50, 52, 54, 56, 58, 60,62, 64, 66, 68, 70, 72, 74, 76, 78, 80, Inf),
+                           labels = c("<2",  "2-4", "4-6", "6-8", "8-10", 
+                                      "10-12","12-14", "14-16", "16-18", "18-20", 
+                                      "20-22","22-24","24-26","26-28","28-30",
+                                      "30-32","32-34","34-36","36-38", "38-40",
+                                      "40-42","42-44","44-46","46-48", "48-50",
+                                      "50-52","52-54","54-56","56-58", "58-60",
+                                      "60-62","62-64","64-66","66-68", "68-70",
+                                      "70-72","72-74","74-76","76-78", "78-80",
+                                      ">80"),
+                           include.lowest = TRUE)
+#summary by population  
+population_category_counts <- roh_seg_cat %>%
+  group_by(pop, Category4)  %>%
+  summarise(Count = n(), Total_Length_MB = sum(length_MB), .groups = "drop")
+
+#proportion by population
+population_category_proportions <- population_category_counts %>%
+  group_by(pop) %>%
+  mutate(Proportion_Count = Count/sum(Count),
+         Proportion_Length = Total_Length_MB/sum(Total_Length_MB))
+
+#normalizing data for direct comparison
+individuals_per_pop <- data.frame(
+  pop = c("ranch", "refuge"),
+  n_individuals = c(23, 21)
+)
+normalized_roh <- population_category_counts %>%
+  left_join(individuals_per_pop, by = "pop") %>%
+  group_by(pop) %>%
+  mutate(
+    # Within-population proportions
+    Proportion_Count = Count / sum(Count),
+    Proportion_Length = Total_Length_MB / sum(Total_Length_MB),
+    
+    # Per-individual normalized metrics
+    Avg_ROH_Count_Per_Individual = round((Count / n_individuals), digits = 2),
+    Avg_ROH_Length_MB_Per_Individual = round((Total_Length_MB / n_individuals), digits = 2)
+  ) %>%
+  ungroup()
+
+avg_roh_count_cat4<-ggplot(data = normalized_roh, aes(x = Category4, y = Avg_ROH_Count_Per_Individual, group = pop))+
+  geom_line(data = normalized_roh, aes(color = pop), linewidth = 1.5, alpha = 0.7)+
+  scale_color_manual(values = c("ranch" = "#D55E00", "refuge" = "#0072B2"),
+                     labels = c("ranch" = "Ranch", "refuge" = "Refuge")) +
+  labs(
+    x = "ROH Length (Mb)",
+    y = "Average ROH Count per Individual",
+    color = "Populations"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(size = 6, color = "black", angle = 90, vjust = 0.5, hjust = 1),
+    axis.text.y = element_text(size = 9, color = "black"),
+    axis.title.x = element_text(size = 11),
+    axis.title.y = element_text(size = 11),
+    legend.title = element_text(size = 11),
+    legend.text = element_text(size = 10),
+    legend.box.background = element_rect(color = "#e5e5e5", fill = "#f9f9f9", size = 0.5),
+    legend.position = c(0.98,0.98),
+    legend.justification = c("right", "top"),
+    plot.margin = margin(b= 0.5, t = 0.5,l = 0.7,r = 0.3, unit = "cm")
+  )
 ##################################################################
 ######
 #calculate windowed heterozygosity (code pulled from Matt Smith)
@@ -408,7 +501,7 @@ low_het_threshold <- 0.005     # cutoff for low het
 chr_order <- c(1:17)
 
 # Read in PLINK raw file (genotype: 0=homo1, 1=het, 2=homo2)
-geno <- fread("../../data/processed/addtl_filter/roh_LDpruned_05_data_allele.raw", header = TRUE) # Use fread to handle large tables
+geno <- fread("../../data/processed/LD_pruned/LD_pruned_allele.raw", header = TRUE) # Use fread to handle large tables
 geno_data <- geno %>% select(-FID, -PAT, -MAT, -SEX, -PHENOTYPE)
 
 # Extract SNP metadata (assumes format like chr:pos for SNP names)
@@ -433,10 +526,6 @@ rm(geno); rm(geno_data)
 
 # Filter out SNPs with no position info
 geno_long <- geno_long %>% filter(!is.na(pos))
-
-#filter to chr4 to figure out what is going on
-geno_long_chr4<- geno_long %>% filter(chr =="4")
-max(geno_long_chr4$pos) #207,193,806
 
 # Calculate windowed heterozygosity by individual and chromosome
 windowed_het <- data.frame()
@@ -509,10 +598,10 @@ chr_midpoints <- chr_info %>% mutate(mid = chr_start + chr_len / 2)
 
 
 
-saveRDS(windowed_het, file = "windowed_het.RDS") 
+saveRDS(windowed_het, file = "windowed_het_LD_pruned.RDS") 
 #######
 #read in RDS if needed
-windowed_het<-readRDS(file = "windowed_het.RDS")
+windowed_het<-readRDS(file = "windowed_het_LD_pruned.RDS")
 
 #fix names in windowed_het
 windowed_het<-windowed_het%>%
@@ -670,26 +759,26 @@ plot_individual_roh <- function(sample_id, output_file = NULL) {
 unique_samples <- unique(plot_df$sample_id)
 
 # Create directory for plots
-dir.create("wild_roh_plots", showWarnings = FALSE)
+dir.create("LD_pruned_roh_plots", showWarnings = FALSE)
 
 
 # Loop through each sample and create sanitized output files
 for (sample_id in unique_samples) {
   safe_id <- sanitize_filename(sample_id)
-  output_file <- paste0("wild_roh_plots/", safe_id, "_roh_plot.pdf")
+  output_file <- paste0("LD_pruned_roh_plots/", safe_id, "_roh_plot.pdf")
   plot_individual_roh(sample_id, output_file)
 }
-files<-list.files("./wild_roh_plots/")
-files_w_path<-rep(paste0("./wild_roh_plots/",files))
+files<-list.files("./LD_pruned_roh_plots/")
+files_w_path<-rep(paste0("./LD_pruned_roh_plots/",files))
 
-pdf_combine(input = files_w_path, output = "./wild_roh_plots/all_indiv_roh_plots.pdf")
+pdf_combine(input = files_w_path, output = "./LD_pruned_roh_plots/LD_pruned_all_indiv_roh_plots.pdf")
 
 #clean enviornment of all but the plots needed to combine at end
-rm(list=setdiff(ls(),c("FROHvHet", "exp_gen", "windowed_het", "avg_roh_count")))
+rm(list=setdiff(ls(),c("FROHvHet", "exp_gen", "windowed_het", "avg_roh_count", "avg_roh_count_cat4")))
 
 ###ROH single chrom plot
 #reading in data
-roh_chr4 <- read.csv("hmm_roh_seg_categorized.csv", header = TRUE)
+roh_chr4 <- read.csv("hmm_roh_seg_categorized_LD_pruned.csv", header = TRUE)
 chr4_df <- data.frame(
   chr = paste0(roh_chr4$chromosome),  # Add 'chr' prefix if needed
   start = roh_chr4$start, #starting location of roh
@@ -843,17 +932,19 @@ g1<-plot_grid(kary_labelled, FROHvHet,
               ncol = 2,
               labels = c('A','B'),
               rel_widths = c(1.25,1))
-
-bottom_panel<-plot_grid(avg_roh_count, Ne_final,
+#reset working directory and go to 9.2_plot_Ne.R to generate Ne_final then come back here
+setwd("../..")
+#run 9.3_plot_Ne_R and come back for plotting
+bottom_panel<-plot_grid(avg_roh_count_cat4, Ne_final,
                         ncol=2,
                         labels = c('D','E'),
-                        rel_widths = c(1,1.2))
+                        rel_widths = c(1.5,1))
 
 figure3<-plot_grid(g1,exp_gen,bottom_panel,
                    nrow = 3,
                    labels = c("","C",""), 
                    rel_heights = c(1.3,1, 1.25))
 
-#run 9.3_plot_Ne_R and come back for plotting
 
-ggsave("../../figures/figure3.png", dpi = 1200) #Saving 7.52 x 7.48 in image
+
+ggsave("../../figures/figure3_LD_pruned.png", dpi = 1200) #Saving 7.52 x 7.48 in image

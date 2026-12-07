@@ -13,8 +13,10 @@ rm(list = ls())
 
 ##Set paths
 PLINKpath<-"./path/Plink_files/WindowsPLINK" #update with the path to PLINK on your computer
-BFILEpath<-"./data/processed/wild_standard_final"
+BFILEpath<-"./data/processed/MAF_filtered/MAF05_filtered"
 OUTPUTpath<-"./results/pca"
+
+dir.create(OUTPUTpath)
 
 ###reading in data
 system(paste0(PLINKpath,"/plink --bfile ", BFILEpath," --pca --chr-set 17 --out ", OUTPUTpath, "/pca_wild"))#run the pca code, specified the number of chromosomes

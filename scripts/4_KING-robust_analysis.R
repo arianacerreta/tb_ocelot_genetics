@@ -10,19 +10,17 @@ library(cowplot)
 #clean your environment
 rm(list=setdiff(ls(),"wild_pca")) 
 
-#working directory
-setwd("./data/processed/addtl_filter/")
-
 #Define paths
 PLINKpath<-"./path/Plink_files/WindowsPLINK"##update with your path to PLINK and PLINK2
 
+dir.create("./results/kinship")
 ##king-robust kinship estimator for WILD individuals 
-system(paste0(PLINKpath,"/plink2 --bfile wild_kin_roh_filter --make-king-table --allow-extra-chr --chr-set 17 --out wild_KING_manu"))
+system(paste0(PLINKpath,"/plink2 --bfile ./data/processed/standard/standard --make-king-table --allow-extra-chr --chr-set 17 --out ./results/kinship/wild_KING_manu"))
 
-king.wild.matrix <- read.table("wild_KING_manu.kin0", header = FALSE) #make king table into object
+king.wild.matrix <- read.table("./results/kinship/wild_KING_manu.kin0", header = FALSE) #make king table into object
 colnames(king.wild.matrix) <- c("FID1", "IID1", "FID2", "IID2", "NSNP", "HETHET", "IBS0", "KINSHIP") #add column header
 
-wild_origins<-read.delim("../../inputs/wild_subset.txt", header = FALSE, sep = "\t") #read in wild_subset.txt
+wild_origins<-read.delim("./data/inputs/wild_subset.txt", header = FALSE, sep = "\t") #read in wild_subset.txt
 wild_origins<-wild_origins[,-1]
 colnames(wild_origins)<- c("ID", "Pop")
 wild_origins <- wild_origins %>%
@@ -34,8 +32,7 @@ king.wild.matrix <- king.wild.matrix %>%
          IID2 = gsub("-.*", "", IID2))
 
 #make csv from the .kin0 file
-dir.create("../../../results/kinship")
-write.csv(king.wild.matrix, "../../../results/kinship/wild_pairwise_kinship_manu.csv")
+write.csv(king.wild.matrix, "./results/kinship/wild_pairwise_kinship_manu.csv")
 
 #formatting for plotting
 king.wild.matrix <- left_join(king.wild.matrix, wild_origins, by = c("IID1"="ID")) %>%
@@ -146,7 +143,4 @@ kinship_plot<-ggplot(data = new_ordered_matrix_king, aes(x=IID1, y=IID2, fill = 
         axis.title.y = element_blank(),
         legend.text = element_text(vjust = -0.5, hjust = 0, size = 7))
 
-ggsave("../../../figures/king_robust_heatmap.pdf", dpi = 1200)
-
-#reset directory back to project directory
-setwd("../../..")
+ggsave("./figures/king_robust_heatmap.pdf", dpi = 1200)

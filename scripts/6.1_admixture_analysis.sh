@@ -4,7 +4,7 @@
 
 #setting paths to folder with admixture
 export ADMIXTURE="/path/admixture_macosx-1.3.0" #update directory to your executable admixture
-export INPUT_FILE="./data/processed/addtl_filter/wild_LDpruned_05.bed" #no need to change if forked from GitHub
+export INPUT_FILE="./data/processed/LD_pruned/LD_pruned.bed" #no need to change if forked from GitHub
 export OUTPUT_DIR="./results/admixture" #no need to change if forked from GitHub
 
 #running admixture

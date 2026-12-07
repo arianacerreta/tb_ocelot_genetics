@@ -4,7 +4,7 @@ setwd("./data/processed/forNe")
 
 ####filter wild_kin_roh_filter
 #ROH and kinship filters; no MAF, miss 90, biallelic, coverage depth 7, genotype quality 9
-#add --mac 1 to filter out polymorphic loci since GONE2 already autofilters them, but I think something weird is going on
+#add --mac 1 to filter out monomorphic loci 
 system(paste0(PLINKpath,"/plink --bfile ../SNP_wild_dp7_gq9_bi --chr-set 17 --keep-allele-order --geno 0.1 --mac 1 --hwe 1e-6 --make-bed --out wild_kin_roh_filter_mac1"))
 #Total genotyping rate is 0.883688.
 #Total genotyping rate is 0.883688.
