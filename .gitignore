@@ -5,6 +5,7 @@
 *.jpg
 *.docx
 data/processed
+data/processed_archived_12-2-2026
 data/spatial_inputs
 results/admixture
 /not_public/
