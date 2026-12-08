@@ -25,3 +25,4 @@ prismatic_1.1.2
 ggmap_4.0.2
 patchwork_1.3.2
 ggspatial_1.1.11
+plinkQC_1.1.0
