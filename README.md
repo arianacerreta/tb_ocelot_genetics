@@ -1,8 +1,10 @@
-## Genomic effects of rare gene flow between inbred populations of ocelots (*Leopardus pardalis*) in the United States
+## Conservation genomics of ocelots (*Leopardus pardalis*) in the United States
 
-#### T. A. Bostwick, A. L. Cerreta, R. W. DeYoung, M. M. Smith, L. C. Spetic da Selva, B. Davis, J. Janecka, A. M. Martin, A. R. Reeves, M. E. Tewes, and L. S. Petracca. 
+#### T. A. Bostwick^, A. L. Cerreta^, R. W. DeYoung, M. M. Smith, L. C. Spetic da Selva, B. Davis, J. Janecka, A. M. Martin, A. R. Reeves, M. E. Tewes, and L. S. Petracca. 
 
-##### Please contact the first author for questions about the code or data: Tyler Bostwick (add email)
+###### ^Both authors led writing and analysis
+
+##### Please contact the first author for questions about the code or data: Tyler Bostwick (tbostwick56@gmail.com)
 ##### Secondary contact: Lisanne Petracca (Lisanne.Petracca@tamuk.edu)
 
 _______________________________________________________________________________________
@@ -46,8 +48,6 @@ due to file size constraints. If you fork this repository and run the code, it
 will create directories for processed data locally. These folders are not pushed 
 to the GitHub repository due to file size. You will need to download the ocelot genome,
 [GCA_058742865.1](https://ncbi.nlm.nih.gov/datasets/genome/GCA_058742865.1/), for normalization.  
-
-NOTE: Ariana fix Zenodo link once data files uploaded
 
 ### [Results](./results)
 
@@ -128,11 +128,15 @@ Additional Programs:
 
 [vcftools](https://vcftools.github.io/man_latest.html) v0.1.17
 
+[currentNe2](https://github.com/esrud/currentNe2) v2.0
+
+[GONE2](https://github.com/esrud/GONE2) v2.0
+
 ### Details of Article 
 
-Bostwick, T. A., A. L. Cerreta, R. W. DeYoung, M. M. Smith, L. Caua, B. Davis, 
+Bostwick, T. A., A. L. Cerreta, R. W. DeYoung, M. M. Smith, L. C. Spetic da Selva, B. Davis, 
 J. Janecka, A. M. Martin, A. R. Reeves, M. E. Tewes, and L. S. Petracca. 
-Genomic effects of rare gene flow between inbred populations of ocelots (*Leopardus pardalis*) in 
+Conservation genomics of ocelots (*Leopardus pardalis*) in 
 the United States. In prep.
 
 ### How to Use this Repository 
@@ -149,11 +153,15 @@ from Zenodo. Paths that will need to be updated are annotated within the code or
 
 #### Filtering steps
 
-[1_bcftools_preprocessing.sh](./scripts/1_bcftools_preprocessing.sh)
+[1.1_bcftools_preprocessing.sh](./scripts/1.1_bcftools_preprocessing.sh)
 
 - skip this step if starting with ```allInd_SNPs_autosomes_bi_gq9.vcf.gz```
 
 - select autosomes, remove indels and non-biallelic snps, filter for genotype quality >9 
+
+[1.2_sequencing_coverage_stats.R](./scripts/1.2_sequencing_coverage_stats.R)
+
+- calculate coverage
 
 [2_PLINK_preanalysis.R](./scripts/2_PLINK_preanalysis.R)
 
@@ -161,25 +169,29 @@ from Zenodo. Paths that will need to be updated are annotated within the code or
 
 #### Analyses
 
-[3.1_bcftools_het.sh](./scripts/3.1_bcftools_het.sh)
-
-- calculates individual heterozygosity, π, F with bcftools
-
-[3.2_diversity_stats_plotting.R](./scripts/3.2_diversity_stats_plotting.R)
-
-- uses outputs from ```3.1_bcftools_het.sh``` to summarize and plot data
-
-[4_PCA_analysis.R](./scripts/4_PCA_analysis.R)
+[3_PCA_analysis.R](./scripts/3_PCA_analysis.R)
 
 - perform PCA on wild ocelots and plot
 
-[5_KING-robust_analysis.R](./scripts/5_KING-robust_analysis.R)
+[4_KING-robust_analysis.R](./scripts/4_KING-robust_analysis.R)
 
 - calls PLINK2 to calculate KING-robust kinship estimator for WILD individuals and plots
 
+[5.1_vcftools_pi.sh](./scripts/5.1_vcftools_pi.sh)
+
+- calculates π with vcftools
+
+[5.2_heterozygosity.R](./scripts/5.2_heterozygosity.R)
+
+- calls PLINK to calculate heterozygosity; calculates SNP and autosomal heterozygosity
+
+[5.3_diversity_stats_plotting.R](./scripts/5.3_diversity_stats_plotting.R)
+
+- uses outputs from ```5.1_vcftools_pi.sh``` summarize and plot data
+
 [6.1_admixture_analysis.sh](./scripts/6.1_admixture_analysis.sh)
 
-- calls and runs ADMIXTURE
+- calls and runs ADMIXTURE; creates summary cross validation files for plotting in followling script
 
 [6.2_admixture_plotting.R](./scripts/6.2_admixture_plotting.R)
 
@@ -189,10 +201,22 @@ from Zenodo. Paths that will need to be updated are annotated within the code or
 
 - calls bcftools to perform ROH analysis
 
-[7.2_ROH_plotting.R](./scripts/7.2_ROH_plotting.R)
+[7.2.1_ROH_plotting_LD.R](./scripts/7.2.1_ROH_plotting_LD.R)
 
-- plots results from ROH analysis
+- plots results from ROH analysis for the LD-pruned dataset
+
+[7.2.2_ROH_plotting_noLD.R](./scripts/7.2.2_ROH_plotting_noLD.R)
+
+- plots results from ROH analysis for the standard dataset
 
 [8_study_map.R](./scripts/8_study_map.R)
 
-- make panel A of study map figure
+- make panels A and B of study map figure
+
+[9.1_currentNe2_GONE2_analysis.sh](./scripts/9.1_currentNe2_GONE2_analysis.sh)
+
+- code to run currentNe2 and GONE2 in docker to estimate effective population size
+
+[9.2_plot_Ne.R](./scripts/9.2_plot_Ne.R)
+
+- R script to plot results from GONE2
