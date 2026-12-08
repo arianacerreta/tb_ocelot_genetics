@@ -9,6 +9,27 @@ ________________________________________________________________________________
 
 ## Abstract
 
+Management of endangered species involves maintaining genetic diversity and 
+connectivity among populations. Ocelots are a federally listed felid species 
+in the United States, with less than 100 individuals in two remnant South Texas 
+populations. The populations have been isolated from each other and neighboring 
+populations in Mexico. We used genomic data from 44 wild ocelots from both wild 
+populations (Ranch n= 23, Refuge n=21) to quantify inbreeding, identify population 
+bottlenecks, and assess population structure. Based on runs of homozygosity (ROH), 
+we observed an average inbreeding coefficient (FROH) of 26.45% in the Ranch population 
+and 34.4% in the Refuge. ROH suggest severe recent inbreeding as well as a historically 
+decreased genetic diversity, coinciding with estimated extirpation from a majority 
+of their range in Texas. Effective population size was historically lower than 
+expected (Ne of 289 individuals approximately 600 years ago), suggesting a long 
+history of fragmentation and small population sizes; Ne has declined to present-day 
+effective population size of 38.7 individuals. We found the first evidence of 
+bi-directional dispersal in >30 years, with five dispersing individuals and two 
+first-generation offspring. Both offspring had half of the ROH present than the 
+average of their natal population, suggesting an increase in genetic diversity 
+from outbreeding. The accumulation of inbreeding in both populations threatens 
+the long-term viability of Texas ocelots, though restoration of gene flow via 
+natural dispersal or human-assisted translocation could increase genetic diversity 
+in both populations. 
 
 ### Table of Contents 
 
