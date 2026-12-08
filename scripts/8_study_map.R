@@ -38,7 +38,7 @@ historical<-st_read("./data/spatial_inputs/HistoricRange/HistoricRange/Haines_Hi
 #subset layers
 americas<-subset(world, continent %in% c("North America", "South America") |
                    geounit == "French Guiana")
-
+mexico<-subset(world, subunit %in% c("Mexico"))
 france<-subset(world, subunit %in% c("France"))
 fr_tracts<-st_cast(france, "POLYGON")
 frenchguiana<-st_geometry(fr_tracts[c(10),])
@@ -97,7 +97,7 @@ ggplot()+
  # geom_sf(data = TX_tl, fill = NA, color = "#1d2e28")+
   theme_classic()
 
-crop_extent<-extent(600000, 685000, 2875000,2950000)
+crop_extent<-extent(610000, 705000, 2850000,2960000)
 ext(combined_landsat)
 cropped_landsat<-crop(combined_landsat, crop_extent)
 
@@ -108,7 +108,7 @@ americas_32614<-st_transform(americas, crs = st_crs(32614))
 elsauz_32614<-st_transform(elsauz, crs = st_crs(32614))
 yturria_32614<-st_transform(yturria, crs = st_crs(32614)) #xmin: 634511.9 ymin: 2940689 xmax: 637805.7 ymax: 2942388
 LANWR_32614<-st_transform(LANWR,crs = st_crs(32614)) # xmin: 657766.3 ymin: 2878694 xmax: 680764.3 ymax: 2939301
-
+mexico_32614<-st_transform(mexico, crs = st_crs(32614))
 
 ranch<-st_union(elsauz_32614, yturria_32614)
 #"ranch" = "#D55E00", "refuge" = "#0072B2"
@@ -118,21 +118,24 @@ main_map<-ggplot()+
                       r=4,g=3,b=2,
                       max_col_value = 30000,
                       interpolate=T)+
- # geom_sf(data = TX_32614, fill = NA, color = "#1d2e28")+
+  geom_sf(data = TX_32614, fill = NA, color = "#1d2e28", size = 1)+
+  #geom_sf(data = mexico_32614, fill = "white", color ="#1d2e28" )+
   geom_sf(data = ranch, aes(fill = "Ranch"), color = "#bc5300", alpha = 0.4, size = 0.7)+ #ranch
   geom_sf(data = LANWR_32614, aes(fill = "Refuge"), color = "#00517f", alpha = 0.6,  size = 0.7)+
-  coord_sf(xlim = c(600000, 685000), ylim = c(2875000,2950000), expand = FALSE)+
+  coord_sf(xlim = c(610000, 705000), ylim = c(2850000,2960000), expand = FALSE)+
   scale_fill_manual(values = c("Ranch" = "#D55E00", "Refuge" = "#0072B2"))+
-  theme_void()+
+  #theme_void()+
   theme(legend.title = element_blank(),
         legend.text = element_text(size = 10),
         legend.box.background = element_rect(color = "black", fill = "white", linewidth = 0.5),
-        legend.position = c(0,0.81),
+        legend.position = c(0.755,0.996),
         legend.margin = margin(t=0.25, b= 0.25, l=0.25, r =0.25, unit = "cm"),
         legend.justification = c("left", "top"))+
-  annotation_scale(data= cropped_landsat, location = "br")
-  
+  annotation_scale(data= cropped_landsat, location = "bl")+
+  annotation_north_arrow(location = "br", which_north = "true", height = unit(1, "cm"),
+                         width = unit(1, "cm"))
 
+ggsave("./figures/texas_studyarea.png", dpi = 1200)
 #make extent of main map into polygon; project to #epsg 4326; WGS84
 inset_extent<-project(cropped_landsat, y= "epsg:4326")
 
@@ -142,8 +145,8 @@ inset<-ggplot()+
   geom_sf(data = frenchguiana, fill = "gray", color = "gray50")+
   geom_sf(data = TX, fill = NA, color = "gray50")+
   geom_sf(data = ocelot_dist, fill = "#742e8f", color = "#742e8f", alpha = 0.5)+
-  coord_sf(xlim = c(-111.2, -34.5), ylim = c(-30.6,36.9), expand = FALSE)+
-  theme_void()+
+  coord_sf(xlim = c(-111, -80), ylim = c(7,36), expand = TRUE)+
+  #theme_void()+
   annotation_north_arrow(location = "bl", which_north = "true", height = unit(1, "cm"),
                            width = unit(1, "cm"))+
   geom_rect(data = data.frame(xmin = st_bbox(inset_extent)[[1]],
@@ -153,13 +156,14 @@ inset<-ggplot()+
     aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
     fill = NA, 
     colour = "black",
-    linewidth = 0.5, inherit.aes = FALSE
+    linewidth = 0.75, inherit.aes = FALSE
   )
 
 pretty_inset<-ggdraw(inset)+
-  draw_line(x=c(0,0,1,1,0), y=c(0.005,0.995,0.995,0.005,0.005), color = "black", size = 0.7)+
-  draw_label("Current Ocelot Distribution", x=0.7, y=0.35, color = "black", size = 11)
+  #draw_line(x=c(0,0,1,1,0), y=c(0.005,0.995,0.995,0.005,0.005), color = "black", size = 0.7)+
+  draw_label("Current Ocelot Range", x=0.735, y=0.36, color = "black", size = 8)
 
+ggsave("./figures/range_inset.png", dpi = 1200)
 ggdraw(main_map)+
   draw_plot(pretty_inset, x = 0, y = 0.004, width = 0.67, height = 0.67)
   
