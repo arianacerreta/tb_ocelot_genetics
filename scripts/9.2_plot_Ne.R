@@ -102,9 +102,9 @@ Ne<-ggplot(only_no_maf, aes(x = years, y = N_T))+
     axis.title.y = element_text(size = 11))
 
 Ne_final<-ggdraw(Ne)+
-  draw_label("Arkansas specimen collected", x = 0.2, y = 0.65, size = 7, color = "gray30", angle = 90)+
-  draw_label("Limited detections", x = 0.145, y = 0.63, size = 7, color = "#ca4239", angle = 90)+
+  draw_label("Arkansas specimen collected", x = 0.2, y = 0.695, size = 9, color = "gray30", angle = 90)+
+  draw_label("Limited detections", x = 0.145, y = 0.68, size = 9, color = "#ca4239", angle = 90)+
   #draw_label("1492 CE", x = 0.53, y = 0.58, size = 10, color = "gray30", angle = 90)+
-  draw_label("Pre-Columbian era", x = 0.55, y = 0.53, size = 7, color = "gray30", angle= 90)
+  draw_label("Pre-Columbian era", x = 0.55, y = 0.43, size = 9, color = "gray30", angle= 90)
 
 
